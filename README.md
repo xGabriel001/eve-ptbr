@@ -8,6 +8,9 @@ Explore o universo de EVE Online em português do Brasil! Uma tradução desenvo
 
 Na página da versão, procure **EVE-PTBR.exe** em **Assets**. O arquivo `.sha256` permite conferir a integridade do download.
 
+> [!NOTE]
+> O Microsoft Defender SmartScreen pode exibir o aviso “Aplicativo não reconhecido” porque o instalador não tem assinatura digital e pode ainda ter poucos downloads. Esse aviso, por si só, não indica que o arquivo contém vírus. Se o antivírus identificar uma ameaça específica, não execute o arquivo e [avise a equipe do projeto](https://github.com/xGabriel001/eve-ptbr/issues).
+
 [Código do instalador](tools/installer.py) · [Histórico de compilações](https://github.com/xGabriel001/eve-ptbr/actions/workflows/gerar-instalador.yml) · [Licença MIT](LICENSE)
 
 ## Capturas de tela
