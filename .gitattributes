@@ -1,0 +1,8 @@
+# Código mantido pelo projeto, inclusive nas pastas auxiliares.
+*.py linguist-detectable=true linguist-vendored=false
+*.ps1 linguist-detectable=true linguist-vendored=false
+
+# Recursos binários e dados gerados.
+*.jpg binary
+*.xz binary
+translation/manifest.json text eol=lf linguist-generated=true

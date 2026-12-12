@@ -1,0 +1,27 @@
+name: Sugerir correção de tradução
+description: Informe uma frase incorreta ou um texto que ficou em inglês.
+title: "[Tradução] "
+body:
+  - type: input
+    id: tela
+    attributes:
+      label: Onde aparece?
+      placeholder: "Ex.: Inventário → menu de contexto"
+    validations:
+      required: true
+  - type: textarea
+    id: atual
+    attributes:
+      label: Texto atual
+      description: Copie a frase como aparece no jogo. Oculte nomes de jogadores e dados pessoais.
+    validations:
+      required: true
+  - type: textarea
+    id: sugestao
+    attributes:
+      label: Como você escreveria?
+      description: Preserve nomes de naves, módulos, sistemas e personagens em inglês.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do jogo, se souber
