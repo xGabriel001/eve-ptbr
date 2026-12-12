@@ -21,7 +21,7 @@ Na página da versão, procure **EVE-PTBR.exe** em **Assets**. O arquivo `.sha25
 ## Como instalar
 
 1. Aguarde o launcher terminar de atualizar o jogo e feche ambos.
-2. Abra **EVE-PTBR.exe** e clique em **Instalar PT-BR**.
+2. Abra **EVE-PTBR.exe** e clique em **Instalar PT-BR**. Deixe a pasta em branco para usar a detecção automática ou selecione a pasta do EVE Online na Steam.
 3. Inicie o EVE Online normalmente e mantenha o idioma **English**. A tradução substitui os textos em inglês.
 
 ## Como desinstalar

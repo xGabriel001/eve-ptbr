@@ -8,6 +8,10 @@ on:
         description: "Nova versão (exemplo: v0.1.1)"
         required: true
         type: string
+      substituir_sha256:
+        description: "Somente para substituir uma versão privada: SHA-256 do .exe anterior. Deixe vazio para criar rascunho."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -75,7 +79,7 @@ jobs:
           retention-days: 7
 
   draft:
-    name: Criar rascunho privado
+    name: Preparar versão
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -85,10 +89,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: instalador
-      - name: Verificar SHA-256 e criar rascunho sem substituir versões
+      - name: Verificar SHA-256 e anexar instalador
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          ANTERIOR: ${{ inputs.substituir_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -96,7 +101,7 @@ jobs:
           test "$(tr -d '\r' < EVE-PTBR.exe.sha256)" = "$hash  EVE-PTBR.exe"
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' > versions.txt
           gh api --paginate "repos/$GH_REPO/tags?per_page=100" --jq '.[].name' >> versions.txt
-          if grep -Fxq "$VERSAO" versions.txt; then
+          if [[ -z "$ANTERIOR" ]] && grep -Fxq "$VERSAO" versions.txt; then
             echo "::error::Versão já existente. Escolha outra versão."
             exit 1
           fi
@@ -104,7 +109,7 @@ jobs:
           **Windows 64 bits · Tradução não oficial**
 
           1. Feche o EVE e o launcher.
-          2. Baixe **EVE-PTBR.exe** em **Assets** e clique em **Instalar PT-BR**.
+          2. Baixe **EVE-PTBR.exe** em **Assets** e clique em **Instalar PT-BR**. Deixe a pasta em branco para usar a detecção automática ou selecione a pasta do EVE Online na Steam.
           3. Abra o EVE com o idioma **English**.
 
           Para voltar ao inglês, feche o jogo e o launcher e escolha **Restaurar inglês** no instalador.
@@ -115,6 +120,30 @@ jobs:
 
           [Código desta versão]($GITHUB_SERVER_URL/$GH_REPO/tree/$GITHUB_SHA) · [Compilação]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)
           EOF
+          if [[ -n "$ANTERIOR" ]]; then
+            [[ "$ANTERIOR" =~ ^[a-f0-9]{64}$ ]]
+            test "$(gh api "repos/$GH_REPO" --jq .private)" = true
+            test "$(gh api "repos/$GH_REPO/git/ref/tags/$VERSAO" --jq .object.sha)" = "$GITHUB_SHA"
+            gh api "repos/$GH_REPO/releases/tags/$VERSAO" > release.json
+            jq -e --arg digest "sha256:$ANTERIOR" '
+              (.draft == false and .immutable != true) and
+              any(.assets[]; .name == "EVE-PTBR.exe" and .digest == $digest)
+            ' release.json > /dev/null
+            mkdir anterior
+            gh release download "$VERSAO" -p 'EVE-PTBR.exe*' -D anterior
+            echo "$ANTERIOR  anterior/EVE-PTBR.exe" | sha256sum -c -
+            rollback() {
+              gh release upload "$VERSAO" anterior/EVE-PTBR.exe anterior/EVE-PTBR.exe.sha256 --clobber
+            }
+            trap rollback ERR
+            gh release upload "$VERSAO" EVE-PTBR.exe EVE-PTBR.exe.sha256 --clobber
+            gh api "repos/$GH_REPO/releases/tags/$VERSAO" | jq -e --arg digest "sha256:$hash" \
+              'any(.assets[]; .name == "EVE-PTBR.exe" and .digest == $digest)' > /dev/null
+            gh release edit "$VERSAO" --notes-file notas.md
+            trap - ERR
+            echo "Versão privada atualizada: $VERSAO · SHA-256: $hash" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           url=$(gh release create "$VERSAO" EVE-PTBR.exe EVE-PTBR.exe.sha256 \
             --draft --prerelease --target "$GITHUB_SHA" --notes-file notas.md \
             --title "EVE Online PT-BR $VERSAO · Windows x64")
