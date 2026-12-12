@@ -12,6 +12,7 @@
 !/translation/prepare.py
 !/translation/pt-BR.pickle.xz
 !/translation/manifest.json
+!/translation/corrections.json
 !/translation/requirements-build.txt
 !/build_release.py
 !/tools/

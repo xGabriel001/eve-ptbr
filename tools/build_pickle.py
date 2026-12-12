@@ -1,5 +1,6 @@
 import argparse
 import collections
+import json
 import os
 import pickle
 import re
@@ -12,6 +13,7 @@ DB = os.path.join(BASE, "work", "loc.db")
 OUT = os.path.join(BASE, "work", "localization_fsd_en-us.nometa.pickle")
 REPORT = os.path.join(BASE, "work", "build_report.txt")
 FAILURES = os.path.join(BASE, "work", "failures.tsv")
+CORRECTIONS = os.path.join(BASE, "translation", "corrections.json")
 
 ENUS_PREFIX = b"res:/localizationfsd/localization_fsd_en-us.pickle,"
 
@@ -95,10 +97,21 @@ def main():
     conn.close()
     print("cached translations:", len(translations), flush=True)
 
+    # Match the complete original, never a substring: "character" can also
+    # mean a letter. Keep reviewed wording when the Argos cache is rebuilt.
+    with open(CORRECTIONS, encoding="utf-8-sig") as f:
+        corrections = json.load(f)
+    for source, text in corrections.items():
+        valid, reason = validate_translation(source, text)
+        if not valid:
+            sys.exit(f"Invalid manual translation ({reason}): {source!r}")
+        translations[source] = (text, 1, None)
+
     print("loading original en-us pickle...", flush=True)
     with open(en_path, "rb") as f:
         lang, data = pickle.load(f)
     print("original: %r entries=%d" % (lang, len(data)), flush=True)
+    print("reviewed IDs:", sum(v[0] in corrections for v in data.values()), flush=True)
 
     out = {}
     n_ok = n_skip = n_fail = n_missing = n_invalid = n_untranslated = 0
