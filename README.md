@@ -1,6 +1,6 @@
 # EVE Online PT-BR
 
-Menus, descrições e mensagens em português do Brasil. Os nomes de naves, módulos e sistemas ficam em inglês para facilitar a busca no jogo.
+Explore o universo de EVE Online em português do Brasil! Uma tradução desenvolvida para tornar a experiência mais acessível e intuitiva, preservando os nomes originais de naves, módulos, sistemas e facções para facilitar a pesquisa e a comunicação com a comunidade internacional.
 
 ## Download
 
