@@ -9,7 +9,7 @@ on:
         required: true
         type: string
       substituir_sha256:
-        description: "Somente para substituir uma versão privada: SHA-256 do .exe anterior. Deixe vazio para criar rascunho."
+        description: "Para substituir a v1.0.0: SHA-256 do .exe anterior. Deixe vazio para criar rascunho."
         required: false
         type: string
 
@@ -125,7 +125,11 @@ jobs:
           EOF
           if [[ -n "$ANTERIOR" ]]; then
             [[ "$ANTERIOR" =~ ^[a-f0-9]{64}$ ]]
-            test "$(gh api "repos/$GH_REPO" --jq .private)" = true
+            if [[ "$(gh api "repos/$GH_REPO" --jq .private)" != true ]]; then
+              test "$GH_REPO" = xGabriel001/eve-ptbr
+              test "$VERSAO" = v1.0.0
+              test "$ANTERIOR" = 9669c55847f8e79bae095027487d396e053914e1b5cd7d3aa9986091300f1676
+            fi
             test "$(gh api "repos/$GH_REPO/git/ref/tags/$VERSAO" --jq .object.sha)" = "$GITHUB_SHA"
             gh api "repos/$GH_REPO/releases/tags/$VERSAO" > release.json
             jq -e --arg digest "sha256:$ANTERIOR" '
@@ -144,7 +148,7 @@ jobs:
               'any(.assets[]; .name == "EVE-PTBR.exe" and .digest == $digest)' > /dev/null
             gh release edit "$VERSAO" --notes-file notas.md
             trap - ERR
-            echo "Versão privada atualizada: $VERSAO · SHA-256: $hash" >> "$GITHUB_STEP_SUMMARY"
+            echo "Versão atualizada: $VERSAO · SHA-256: $hash" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           url=$(gh release create "$VERSAO" EVE-PTBR.exe EVE-PTBR.exe.sha256 \
