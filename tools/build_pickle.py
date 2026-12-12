@@ -7,6 +7,11 @@ import re
 import sqlite3
 import sys
 
+if __package__:
+    from .terminology import normalize
+else:
+    from terminology import normalize
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_ROOT = r"C:\Fenris Creations\EVE"
 DB = os.path.join(BASE, "work", "loc.db")
@@ -65,6 +70,20 @@ def esc(text, maxlen=500):
     return text[:maxlen]
 
 
+def load_corrections():
+    with open(CORRECTIONS, encoding="utf-8-sig") as f:
+        pairs = json.load(f, object_pairs_hook=list)
+    corrections = {}
+    for source, text in pairs:
+        if source in corrections:
+            sys.exit(f"Duplicate translation: {source!r}")
+        valid, reason = validate_translation(source, text)
+        if not valid:
+            sys.exit(f"Invalid manual translation ({reason}): {source!r}")
+        corrections[source] = text
+    return corrections
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=DEFAULT_ROOT)
@@ -93,25 +112,21 @@ def main():
     for source, translated, status, error in conn.execute(
         "SELECT source, translated, status, error FROM texts"
     ):
+        if status == 1 and translated and translated != source:
+            translated = normalize(translated)
         translations[source] = (translated, status, error)
     conn.close()
     print("cached translations:", len(translations), flush=True)
 
     # Match the complete original, never a substring: "character" can also
     # mean a letter. Keep reviewed wording when the Argos cache is rebuilt.
-    with open(CORRECTIONS, encoding="utf-8-sig") as f:
-        corrections = json.load(f)
-    for source, text in corrections.items():
-        valid, reason = validate_translation(source, text)
-        if not valid:
-            sys.exit(f"Invalid manual translation ({reason}): {source!r}")
+    for source, text in load_corrections().items():
         translations[source] = (text, 1, None)
 
     print("loading original en-us pickle...", flush=True)
     with open(en_path, "rb") as f:
         lang, data = pickle.load(f)
     print("original: %r entries=%d" % (lang, len(data)), flush=True)
-    print("reviewed IDs:", sum(v[0] in corrections for v in data.values()), flush=True)
 
     out = {}
     n_ok = n_skip = n_fail = n_missing = n_invalid = n_untranslated = 0

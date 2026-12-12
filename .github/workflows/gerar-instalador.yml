@@ -43,7 +43,10 @@ jobs:
           python-version: '3.12'
           architecture: x64
       - name: Conferir e extrair a tradução
-        run: python translation/prepare.py prepare
+        run: |
+          python -X utf8 -c "from tools.build_pickle import load_corrections; load_corrections()"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python translation/prepare.py prepare
       - name: Instalar dependências de compilação
         run: "python -m pip install --only-binary=:all: -r translation/requirements-build.txt"
       - name: Gerar executável e SHA-256

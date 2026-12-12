@@ -26,6 +26,7 @@
 !/tools/extract.py
 !/tools/extract_new.py
 !/tools/build_pickle.py
+!/tools/terminology.py
 !/tools/run_translation.py
 !/tools/worker.py
 !/tools/loc_core.py
